@@ -1,0 +1,30 @@
+/* SALTWIND CARAVAN page shell: the canvas is the whole game.
+   A deep indigo night-salt backdrop frames the 1280x720 stage so the
+   white pan reads bright against it on any desktop window. */
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background:
+    radial-gradient(1200px 600px at 50% 38%, #2b3358 0%, #171c33 55%, #0d1020 100%);
+}
+#game {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+}
+/* Read aloud, never shown: the status line screen readers announce. */
+#status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
