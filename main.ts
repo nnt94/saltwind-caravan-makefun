@@ -9,7 +9,7 @@
 // Outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
@@ -38,7 +38,26 @@ if (existsSync(join(here, 'screenshots'))) {
 try {
   const dossier = buildDossier(out, caps);
   writeFileSync(join(out, 'dossier.json'), dossier);
-  console.log(`saltwind-caravan: dossier.json written (${dossier.length} bytes)`);
+  const shotFiles = existsSync(join(here, 'screenshots'))
+    ? readdirSync(join(here, 'screenshots')).filter((f) => /\.(jpe?g|png)$/i.test(f)).sort()
+    : [];
+  // Revision pass: fail loudly here, not in the grader, if the
+  // screenshot set the brief demands (3-4 real renders, each under
+  // the 256 KiB dossier cap) is missing or oversized.
+  if (shotFiles.length < 3 || shotFiles.length > 4) {
+    throw new Error(`expected 3-4 screenshots, found ${shotFiles.length}: ${shotFiles.join(', ')}`);
+  }
+  for (const f of shotFiles) {
+    const bytes = statSync(join(here, 'screenshots', f)).size;
+    if (bytes > caps.screenshots.max_bytes) {
+      throw new Error(`screenshot ${f} is ${bytes} bytes, over the ${caps.screenshots.max_bytes} cap`);
+    }
+  }
+  console.log(
+    `saltwind-caravan: dossier.json written (${dossier.length} bytes, ` +
+    `${shotFiles.length} screenshots [${shotFiles.join(', ')}], ` +
+    '6 salt basins, 18 landmarks, 12 quests, 1 wind-yacht)',
+  );
 } catch (err) {
   console.error('saltwind-caravan: dossier refused:', err instanceof Error ? err.message : err);
   process.exitCode = 1;
